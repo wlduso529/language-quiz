@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韩语｜穿戴动词 입다 / 신다 / 쓰다 辨析</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f7fb;
+    color: #222;
+    padding: 16px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 8px 0 4px; }
+  .sub { color: #666; font-size: 14px; margin-bottom: 16px; }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .q-title { font-weight: 600; margin-bottom: 12px; line-height: 1.6; }
+  .option {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin: 8px 0;
+    cursor: pointer;
+  }
+  .option:hover { background: #f0f4ff; }
+  .option input { margin-right: 8px; }
+  .correct { border-color: #22a06b !important; background: #e9f9f2 !important; }
+  .wrong { border-color: #e5484d !important; background: #fdecec !important; }
+  .explain {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f6f8fc;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #submitBtn { background: #3b6ef5; color: #fff; }
+  #retryWrongBtn, #resetBtn { background: #e8ecf5; color: #222; }
+  #score {
+    display: none;
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .tip { font-size: 13px; color: #777; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>穿戴动词 입다 / 신다 / 쓰다 辨析</h1>
+  <div class="sub">韩语｜初级学习者，已学过本课内容｜共 5 题</div>
+
+  <div id="score"></div>
+  <div id="quiz"></div>
+
+  <div class="btns">
+    <button id="submitBtn">提交答案</button>
+    <button id="retryWrongBtn">只练错题</button>
+    <button id="resetBtn">全部重做</button>
+  </div>
+  <div class="tip">提示：입다穿上衣大衣；신다穿鞋、袜子；쓰다戴帽子、眼镜。</div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "1. 저는 코트를 ( ).",
+    options: ["입어요", "신어요", "써요", "먹어요"],
+    answer: 0,
+    explain: "코트（大衣）属于上身衣物，使用动词 입다。"
+  },
+  {
+    q: "2. 운동화를 ( ).",
+    options: ["입어요", "신어요", "써요", "마셔요"],
+    answer: 1,
+    explain: "운동화（运动鞋）属于脚上穿戴物品，使用动词 신다。"
+  },
+  {
+    q: "3. 모자를 ( ).",
+    options: ["입어요", "신어요", "써요", "읽어요"],
+    answer: 2,
+    explain: "모자（帽子）戴在头上，使用动词 쓰다。"
+  },
+  {
+    q: "4. 안경을 ( ).",
+    options: ["입어요", "신어요", "써요", "자요"],
+    answer: 2,
+    explain: "안경（眼镜）属于头部佩戴物品，动词用 쓰다。"
+  },
+  {
+    q: "5. 다음 중 옳은 문장은?",
+    options: [
+      "양말을 입어요.",
+      "양말을 신어요.",
+      "양말을 써요.",
+      "양말을 먹어요."
+    ],
+    answer: 1,
+    explain: "양말袜子穿在脚上，正确搭配：양말을 신어요。"
+  }
+];
+
+const quizEl = document.getElementById("quiz");
+const scoreEl = document.getElementById("score");
+let mode = "all";
+
+function render(list) {
+  quizEl.innerHTML = "";
+  list.forEach((item) => {
+    const realIndex = questions.indexOf(item);
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <div class="q-title">${item.q}</div>
+      ${item.options.map((op, i) => `
+        <label class="option" data-q="${realIndex}" data-i="${i}">
+          <input type="radio" name="q${realIndex}" value="${i}">${op}
+        </label>
+      `).join("")}
+      <div class="explain" id="ex${realIndex}">${item.explain}</div>
+    `;
+    quizEl.appendChild(div);
+  });
+  scoreEl.style.display = "none";
+}
+
+function submit() {
+  const current = [...document.querySelectorAll(".card")].map(card => {
+    const name = card.querySelector("input").name;
+    return Number(name.replace("q", ""));
+  });
+
+  let correct = 0;
+  let unanswered = [];
+  const wrongList = [];
+
+  current.forEach(idx => {
+    const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+    const labels = document.querySelectorAll(`.option[data-q="${idx}"]`);
+    labels.forEach(l => l.classList.remove("correct", "wrong"));
+
+    if (!chosen) {
+      unanswered.push(idx + 1);
+      return;
+    }
+
+    const val = Number(chosen.value);
+    if (val === questions[idx].answer) {
+      correct++;
+      labels[val].classList.add("correct");
+    } else {
+      wrongList.push(questions[idx]);
+      labels[val].classList.add("wrong");
+      labels[questions[idx].answer].classList.add("correct");
+    }
+    document.getElementById("ex" + idx).style.display = "block";
+  });
+
+  if (unanswered.length) {
+    alert("还有题没答：第 " + unanswered.join("、") + " 题");
+    return;
+  }
+
+  scoreEl.style.display = "block";
+  scoreEl.textContent = `得分：${correct} / ${current.length}`;
+  window.wrongList = wrongList;
+}
+
+document.getElementById("submitBtn").onclick = submit;
+
+document.getElementById("retryWrongBtn").onclick = () => {
+  if (window.wrongList && window.wrongList.length) {
+    mode = "wrong";
+    render(window.wrongList);
+  } else {
+    alert("先提交一次，看看哪些题错了～");
+  }
+};
+
+document.getElementById("resetBtn").onclick = () => {
+  mode = "all";
+  window.wrongList = [];
+  render(questions);
+};
+
+render(questions);
+</script>
+</body>
+</html>
